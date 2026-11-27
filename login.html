@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JOSTUM Portal Login</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f2;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.login-container {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+.login-header {
+    background: #075b35;
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.login-header h1 {
+    margin: 0 0 10px;
+}
+
+.login-header p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.login-content {
+    padding: 25px;
+}
+
+.tabs {
+    display: flex;
+    margin-bottom: 20px;
+    background: #edf2ee;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tabs button {
+    width: 50%;
+    padding: 12px;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    background: transparent;
+}
+
+.tabs button.active {
+    background: #075b35;
+    color: white;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #075b35;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: #043d24;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.back-link {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.back-link a {
+    color: #075b35;
+    text-decoration: none;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <header class="login-header">
+        <h1>JOSTUM</h1>
+        <p>Student & Staff Portal</p>
+        <p>Joseph Sarwuan Tarka University</p>
+    </header>
+
+    <main class="login-content">
+
+        <div class="tabs">
+            <button id="loginTab" class="active" type="button">
+                Login
+            </button>
+
+            <button id="registerTab" type="button">
+                Student Registration
+            </button>
+        </div>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input
+                    type="email"
+                    id="loginEmail"
+                    placeholder="Enter email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input
+                    type="password"
+                    id="loginPassword"
+                    placeholder="Enter password"
+                    required
+                >
+            </div>
+
+            <button class="submit-btn" type="submit">
+                Login
+            </button>
+
+        </form>
+
+        <form id="registerForm" class="hidden">
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input
+                    type="text"
+                    id="registerName"
+                    placeholder="Enter full name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input
+                    type="email"
+                    id="registerEmail"
+                    placeholder="Enter email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Student Matric Number</label>
+                <input
+                    type="text"
+                    id="matricNumber"
+                    placeholder="Enter matric number"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <input
+                    type="text"
+                    id="department"
+                    placeholder="Enter department"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Faculty</label>
+                <input
+                    type="text"
+                    id="faculty"
+                    placeholder="Enter faculty"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Password (at least 6 characters)</label>
+                <input
+                    type="password"
+                    id="registerPassword"
+                    minlength="6"
+                    required
+                >
+            </div>
+
+            <button class="submit-btn" type="submit">
+                Create Student Account
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <div class="back-link">
+            <a href="index.html">← Back to University Website</a>
+        </div>
+
+    </main>
+
+</div>
+
+<script type="module">
+
+import {
+    auth,
+    db,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    doc,
+    setDoc,
+    getDoc
+} from "./firebase-config.js";
+
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+
+const message = document.getElementById("message");
+
+function showMessage(text, color = "red") {
+    message.textContent = text;
+    message.style.color = color;
+}
+
+loginTab.onclick = () => {
+    loginForm.classList.remove("hidden");
+    registerForm.classList.add("hidden");
+
+    loginTab.classList.add("active");
+    registerTab.classList.remove("active");
+
+    showMessage("");
+};
+
+registerTab.onclick = () => {
+    registerForm.classList.remove("hidden");
+    loginForm.classList.add("hidden");
+
+    registerTab.classList.add("active");
+    loginTab.classList.remove("active");
+
+    showMessage("");
+};
+
+// STUDENT REGISTRATION
+
+registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    showMessage("Creating your account...", "#075b35");
+
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const matric = document.getElementById("matricNumber").value.trim();
+    const department = document.getElementById("department").value.trim();
+    const faculty = document.getElementById("faculty").value.trim();
+    const password = document.getElementById("registerPassword").value;
+
+    try {
+        const result = await createUserWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        const uid = result.user.uid;
+
+        await setDoc(doc(db, "users", uid), {
+            uid: uid,
+            fullName: name,
+            email: email,
+            matricNumber: matric,
+            department: department,
+            faculty: faculty,
+            role: "student",
+            createdAt: new Date().toISOString()
+        });
+
+        showMessage("Account created successfully!", "green");
+
+        window.location.href = "student-portal.html";
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+});
+
+// LOGIN
+
+loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    showMessage("Logging in...", "#075b35");
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    try {
+        const result = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        const uid = result.user.uid;
+
+        const userDoc = await getDoc(doc(db, "users", uid));
+
+        if (!userDoc.exists()) {
+            showMessage("Account profile not found. Contact the portal administrator.");
+            return;
+        }
+
+        const userData = userDoc.data();
+
+        if (userData.role === "student") {
+            window.location.href = "student-portal.html";
+        } else if (userData.role === "staff") {
+            window.location.href = "staff-portal.html";
+        } else {
+            showMessage("Your account role is not recognized.");
+        }
+
+    } catch (error) {
+        showMessage("Login failed: " + error.message);
+    }
+});
+
+</script>
+
+</body>
+</html>

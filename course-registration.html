@@ -1,0 +1,553 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Registration | JOSTUM</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f6f4;
+    color: #222;
+}
+
+header {
+    background: #075b35;
+    color: white;
+    padding: 20px;
+}
+
+.header-inner {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header p {
+    margin: 8px 0 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 15px;
+}
+
+.info-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.info-box h2 {
+    color: #075b35;
+    margin-top: 0;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.controls label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.controls select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: white;
+}
+
+.course-list {
+    display: grid;
+    gap: 12px;
+}
+
+.course-card {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.course-card input {
+    margin-top: 5px;
+    transform: scale(1.2);
+}
+
+.course-card h3 {
+    color: #075b35;
+    margin: 0 0 8px;
+}
+
+.course-card p {
+    margin: 5px 0;
+    color: #555;
+}
+
+.course-card label {
+    cursor: pointer;
+    flex: 1;
+}
+
+.summary {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.summary strong {
+    color: #075b35;
+}
+
+.submit-btn {
+    background: #075b35;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.submit-btn:disabled {
+    background: #888;
+    cursor: not-allowed;
+}
+
+.message {
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #075b35;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <h1>Course Registration</h1>
+        <p>JOSTUM Student Portal</p>
+    </div>
+</header>
+
+<main class="container">
+
+<a href="student-portal.html" class="back-link">
+← Back to Dashboard
+</a>
+
+<section class="info-box">
+    <h2>Register Your Courses</h2>
+    <p id="studentInfo">Loading student information...</p>
+</section>
+
+<section class="controls">
+
+    <div>
+        <label for="session">Academic Session</label>
+        <select id="session">
+            <option value="2026/2027">2026/2027</option>
+            <option value="2025/2026">2025/2026</option>
+            <option value="2024/2025">2024/2025</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="semester">Semester</label>
+        <select id="semester">
+            <option value="First">First Semester</option>
+            <option value="Second">Second Semester</option>
+        </select>
+    </div>
+
+</section>
+
+<section id="courseList" class="course-list">
+    <p>Loading courses...</p>
+</section>
+
+<section class="summary">
+
+    <p>Selected courses: <strong id="selectedCount">0</strong></p>
+
+    <p>Total credit units: <strong id="totalCredits">0</strong></p>
+
+    <button id="submitRegistration" class="submit-btn" disabled>
+        Submit Registration
+    </button>
+
+    <p id="message" class="message"></p>
+
+</section>
+
+</main>
+
+<footer>
+    JOSTUM Course Registration Prototype
+</footer>
+
+<script type="module">
+
+import {
+    auth,
+    db,
+    signOut,
+    doc,
+    getDoc,
+    setDoc,
+    collection,
+    getDocs
+} from "./firebase-config.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+const courseList = document.getElementById("courseList");
+const sessionInput = document.getElementById("session");
+const semesterInput = document.getElementById("semester");
+const selectedCount = document.getElementById("selectedCount");
+const totalCredits = document.getElementById("totalCredits");
+const submitBtn = document.getElementById("submitRegistration");
+const message = document.getElementById("message");
+const studentInfo = document.getElementById("studentInfo");
+
+let currentUser = null;
+let student = null;
+let allCourses = [];
+let selectedCourses = new Set();
+let existingRegistration = false;
+
+function showMessage(text, color = "#075b35") {
+    message.textContent = text;
+    message.style.color = color;
+}
+
+function currentRegistrationId() {
+    return currentUser.uid + "_" +
+        sessionInput.value.replace("/", "-") + "_" +
+        semesterInput.value;
+}
+
+function updateSummary() {
+    const selected = allCourses.filter(course =>
+        selectedCourses.has(course.id)
+    );
+
+    const credits = selected.reduce((sum, course) => {
+        return sum + Number(course.creditUnits || 0);
+    }, 0);
+
+    selectedCount.textContent = selected.length;
+    totalCredits.textContent = credits;
+
+    submitBtn.disabled = selected.length === 0 || existingRegistration;
+}
+
+function renderCourses() {
+    const semester = semesterInput.value;
+
+    const filtered = allCourses.filter(course => {
+        const departmentMatches =
+            !course.department ||
+            course.department.toLowerCase() ===
+            student.department.toLowerCase();
+
+        const semesterMatches =
+            !course.semester ||
+            course.semester.toLowerCase() === semester.toLowerCase();
+
+        return departmentMatches && semesterMatches;
+    });
+
+    courseList.innerHTML = "";
+
+    if (filtered.length === 0) {
+        courseList.innerHTML = `
+            <div class="info-box">
+                <h3>No courses available</h3>
+                <p>
+                Courses for your department and semester have not
+                yet been added to the database.
+                </p>
+            </div>
+        `;
+        updateSummary();
+        return;
+    }
+
+    filtered.forEach(course => {
+
+        const card = document.createElement("div");
+        card.className = "course-card";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = selectedCourses.has(course.id);
+        checkbox.disabled = existingRegistration;
+
+        const label = document.createElement("label");
+
+        const title = document.createElement("h3");
+        title.textContent =
+            (course.code || "Course") + " — " +
+            (course.title || "Untitled Course");
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Credit Units: " + (course.creditUnits || 0);
+
+        const department = document.createElement("p");
+        department.textContent =
+            "Department: " + (course.department || "All Departments");
+
+        label.appendChild(title);
+        label.appendChild(details);
+        label.appendChild(department);
+
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                selectedCourses.add(course.id);
+            } else {
+                selectedCourses.delete(course.id);
+            }
+
+            updateSummary();
+        });
+
+        card.appendChild(checkbox);
+        card.appendChild(label);
+
+        courseList.appendChild(card);
+    });
+
+    updateSummary();
+}
+
+async function checkExistingRegistration() {
+    existingRegistration = false;
+
+    const registrationId = currentRegistrationId();
+
+    const registrationRef = doc(
+        db,
+        "registrations",
+        registrationId
+    );
+
+    const registrationSnap = await getDoc(registrationRef);
+
+    if (registrationSnap.exists()) {
+        existingRegistration = true;
+
+        const data = registrationSnap.data();
+
+        selectedCourses = new Set(data.courseIds || []);
+
+        showMessage(
+            "You have already submitted registration for this semester.",
+            "#b45309"
+        );
+    } else {
+        selectedCourses = new Set();
+        showMessage("");
+    }
+
+    renderCourses();
+}
+
+async function loadCourses() {
+    courseList.innerHTML = "<p>Loading courses...</p>";
+
+    try {
+        const snapshot = await getDocs(collection(db, "courses"));
+
+        allCourses = snapshot.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        renderCourses();
+
+    } catch (error) {
+        courseList.innerHTML =
+            "<p>Unable to load courses: " +
+            error.message + "</p>";
+    }
+}
+
+sessionInput.addEventListener("change", checkExistingRegistration);
+
+semesterInput.addEventListener("change", checkExistingRegistration);
+
+submitBtn.addEventListener("click", async () => {
+
+    if (!currentUser || !student) return;
+
+    const selected = allCourses.filter(course =>
+        selectedCourses.has(course.id)
+    );
+
+    if (selected.length === 0) {
+        showMessage("Please select at least one course.", "red");
+        return;
+    }
+
+    const credits = selected.reduce((sum, course) =>
+        sum + Number(course.creditUnits || 0), 0);
+
+    if (credits > 30) {
+        showMessage(
+            "Selected credits exceed the prototype limit of 30.",
+            "red"
+        );
+        return;
+    }
+
+    submitBtn.disabled = true;
+    showMessage("Submitting registration...");
+
+    try {
+
+        const registrationId = currentRegistrationId();
+
+        await setDoc(
+            doc(db, "registrations", registrationId),
+            {
+                uid: currentUser.uid,
+                courseIds: selected.map(course => course.id),
+                semester: semesterInput.value,
+                session: sessionInput.value,
+                createdAt: new Date().toISOString()
+            }
+        );
+
+        existingRegistration = true;
+
+        renderCourses();
+
+        showMessage("Registration submitted successfully!", "green");
+
+    } catch (error) {
+        showMessage("Registration failed: " + error.message, "red");
+        submitBtn.disabled = false;
+    }
+
+});
+
+
+onAuthStateChanged(auth, async user => {
+
+    console.log("Firebase project:", auth.app.options.projectId);
+    console.log("Authentication state:", user ? "Signed in" : "Signed out");
+
+    if (!user) {
+        studentInfo.textContent = "No student is logged in. Redirecting...";
+        window.location.replace("login.html");
+        return;
+    }
+
+    currentUser = user;
+
+    console.log("Authenticated UID:", user.uid);
+    console.log("Authentication email:", user.email);
+
+    const profilePath = "users/" + user.uid;
+
+    console.log("Firestore profile path:", profilePath);
+
+    try {
+
+        studentInfo.textContent = "Checking student profile...";
+
+        const profileRef = doc(db, "users", user.uid);
+
+        const profileSnap = await getDoc(profileRef);
+console.log("PROFILE READ SUCCESSFUL");
+        console.log("Profile exists:", profileSnap.exists());
+
+        if (!profileSnap.exists()) {
+            studentInfo.textContent =
+                "No profile found for this authenticated account.";
+            return;
+        }
+
+        student = profileSnap.data();
+
+        console.log("Profile role:", student.role);
+        console.log("Profile UID matches:", student.uid === user.uid);
+
+        if (student.uid !== user.uid) {
+            studentInfo.textContent = "Profile UID mismatch.";
+            return;
+        }
+
+        if (student.role !== "student") {
+            studentInfo.textContent = "This account is not a student account.";
+            return;
+        }
+
+        studentInfo.textContent =
+            student.fullName + " | " +
+            student.matricNumber + " | " +
+            student.department;
+
+        await loadCourses();
+      console.log("COURSES READ SUCCESSFUL");
+        await checkExistingRegistration();
+console.log("REGISTRATION CHECK SUCCESSFUL");
+    } catch (error) {
+
+        console.error("JOSTUM FIREBASE ERROR:", error);
+
+        studentInfo.textContent =
+            "Firebase error: " + error.code +
+            " — " + error.message;
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

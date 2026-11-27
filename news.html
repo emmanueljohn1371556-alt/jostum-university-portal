@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News & Announcements | JOSTUM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="brand">
+        <div class="logo">J</div>
+        <div class="brand-text">
+            <h2>JOSTUM</h2>
+            <small>Joseph Sarwuan Tarka University</small>
+        </div>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle">☰</button>
+
+    <nav id="navMenu">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="academics.html">Academics</a>
+        <a href="admissions.html">Admissions</a>
+        <a href="news.html">News</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+</header>
+
+<!-- BANNER -->
+<section class="page-banner">
+    <p>STAY CONNECTED</p>
+    <h1>News & Announcements</h1>
+    <p>Discover updates, events and information from JOSTUM.</p>
+</section>
+
+<!-- NEWS INTRO -->
+<section class="news-intro">
+    <h2>What's Happening at JOSTUM?</h2>
+    <p>
+        Explore university announcements, academic updates,
+        events and campus information.
+    </p>
+</section>
+
+<!-- SEARCH -->
+<section class="news-search-section">
+
+    <input
+        type="search"
+        id="newsSearch"
+        placeholder="Search news and announcements..."
+    >
+
+    <div class="news-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="academic">Academic</button>
+        <button class="filter-btn" data-filter="admission">Admissions</button>
+        <button class="filter-btn" data-filter="event">Events</button>
+        <button class="filter-btn" data-filter="notice">Notices</button>
+    </div>
+
+</section>
+
+<!-- NEWS GRID -->
+<section class="news-page-grid" id="newsGrid">
+
+    <article class="news-page-card" data-category="academic">
+        <div class="news-card-banner green-banner">
+            <span>📚</span>
+            <p>ACADEMIC</p>
+        </div>
+
+        <div class="news-card-body">
+            <span class="news-category">Academic Information</span>
+            <h3>Academic Updates</h3>
+            <p>
+                Check official university channels for academic
+                schedules, announcements and important updates.
+            </p>
+            <a href="academics.html">Explore Academics →</a>
+        </div>
+    </article>
+
+    <article class="news-page-card" data-category="admission">
+        <div class="news-card-banner gold-banner">
+            <span>🎓</span>
+            <p>ADMISSIONS</p>
+        </div>
+
+        <div class="news-card-body">
+            <span class="news-category">Admission Information</span>
+            <h3>Admission Updates</h3>
+            <p>
+                Prospective students can find admission
+                information and application guidance.
+            </p>
+            <a href="admissions.html">Admission Information →</a>
+        </div>
+    </article>
+
+    <article class="news-page-card" data-category="event">
+        <div class="news-card-banner blue-banner">
+            <span>🎉</span>
+            <p>EVENTS</p>
+        </div>
+
+        <div class="news-card-body">
+            <span class="news-category">Campus Activities</span>
+            <h3>University Events</h3>
+            <p>
+                Discover university activities, academic
+                gatherings and campus events.
+            </p>
+            <a href="https://uam.edu.ng/">Official Website →</a>
+        </div>
+    </article>
+
+    <article class="news-page-card" data-category="notice">
+        <div class="news-card-banner red-banner">
+            <span>📢</span>
+            <p>NOTICE</p>
+        </div>
+
+        <div class="news-card-body">
+            <span class="news-category">Public Notice</span>
+            <h3>Official Notices</h3>
+            <p>
+                Stay informed about official notices and
+                university communications.
+            </p>
+            <a href="https://uam.edu.ng/">Check Updates →</a>
+        </div>
+    </article>
+
+    <article class="news-page-card" data-category="academic">
+        <div class="news-card-banner purple-banner">
+            <span>🔬</span>
+            <p>RESEARCH</p>
+        </div>
+
+        <div class="news-card-body">
+            <span class="news-category">Research & Innovation</span>
+            <h3>Research Activities</h3>
+            <p>
+                Learn about research, innovation and
+                academic development.
+            </p>
+            <a href="academics.html">Learn More →</a>
+        </div>
+    </article>
+
+    <article class="news-page-card" data-category="event">
+        <div class="news-card-banner orange-banner">
+            <span>🏫</span>
+            <p>CAMPUS</p>
+        </div>
+
+        <div class="news-card-body">
+            <span class="news-category">Campus Life</span>
+            <h3>Campus Activities</h3>
+            <p>
+                Explore student activities and university
+                community experiences.
+            </p>
+            <a href="about.html">About JOSTUM →</a>
+        </div>
+    </article>
+
+</section>
+
+<p id="noNews" class="no-news" style="display:none;">
+    No matching news found.
+</p>
+
+<!-- OFFICIAL SOURCE -->
+<section class="official-news">
+    <h2>Visit the Official University Website</h2>
+    <p>
+        For verified announcements, current dates and official
+        university news, visit the university's official website.
+    </p>
+    <a href="https://uam.edu.ng/" class="button button-green">
+        Visit Official Website
+    </a>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-content">
+        <h2>JOSTUM</h2>
+        <p>Joseph Sarwuan Tarka University, Makurdi</p>
+        <p>Knowledge • Innovation • Excellence</p>
+    </div>
+
+    <div class="footer-bottom">
+        <p>Website redesign prototype — not an official university website.</p>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
