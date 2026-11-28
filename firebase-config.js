@@ -20,14 +20,6 @@ import {
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "./firebaseConfig";
 
-// Replace "CEE 101" with your actual Firestore document ID
-const courseRef = doc(db, "courses", "CEE 101");
-
-await updateDoc(courseRef, {
-  title: "Introduction to Civil Engineering",
-  department: "Civil Engineering",
-  creditUnits: 1
-});
 
 const firebaseConfig = {
     apiKey: "AIzaSyBOekE6Nxrz7HcW8IHXSP6nS6Szd9aBaXs",
