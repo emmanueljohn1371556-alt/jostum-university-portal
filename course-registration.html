@@ -395,25 +395,57 @@ async function checkExistingRegistration() {
     renderCourses();
 }
 
+
 async function loadCourses() {
     courseList.innerHTML = "<p>Loading courses...</p>";
 
     try {
         const snapshot = await getDocs(collection(db, "courses"));
 
-        allCourses = snapshot.docs.map(item => ({
-            id: item.id,
-            ...item.data()
-        }));
+        console.log("Courses found:", snapshot.size);
+
+        allCourses = snapshot.docs.map(item => {
+            const data = item.data();
+
+            return {
+                id: item.id,
+
+                code: data.code || data.Code || item.id,
+
+                title: data.title || data.Title || "Untitled Course",
+
+                creditUnits: Number(
+                    data.creditUnits ??
+                    data.creditUnit ??
+                    data.CreditUnit ??
+                    0
+                ),
+
+                department:
+                    data.department ||
+                    data.Department ||
+                    "",
+
+                semester:
+                    data.semester ||
+                    data.Semester ||
+                    ""
+            };
+        });
+
+        console.log("Loaded course details:", allCourses);
 
         renderCourses();
 
     } catch (error) {
+        console.error("COURSE LOADING ERROR:", error);
+
         courseList.innerHTML =
             "<p>Unable to load courses: " +
             error.message + "</p>";
     }
 }
+    
 
 sessionInput.addEventListener("change", checkExistingRegistration);
 
