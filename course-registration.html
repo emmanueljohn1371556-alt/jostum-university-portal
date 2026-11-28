@@ -399,7 +399,7 @@ async function loadCourses() {
     courseList.innerHTML = "<p>Loading courses...</p>";
 
     try {
-        const snapshot = await getDocs(collection(db, "courses"));
+        const snapshot = await getDocs(collection(db, "courses","title","department","semester"));
 
         allCourses = snapshot.docs.map(item => ({
             id: item.id,
